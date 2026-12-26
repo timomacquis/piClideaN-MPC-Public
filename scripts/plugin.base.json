@@ -1,0 +1,15 @@
+{
+  "name": "πClideaN",
+  "manufacturer": "Timo",
+  "version": "0",
+  "format": "vst2",
+  "kind": "instrument",
+  "uid": "0x5069434e",
+  "category": "Synth",
+  "numInputs": 0,
+  "numOutputs": 2,
+  "file32": "piclidean_mpc.so",
+  "description": "Sixteen-lane hybrid MIDI sequencer.",
+  "license": "MIT",
+  "url": "https://github.com/timomacquis/piClideaN-MPC-Public"
+}

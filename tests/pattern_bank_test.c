@@ -1,0 +1,70 @@
+#define snd_seq_get_queue_status groove_queue_status
+#define snd_seq_queue_status_get_real_time groove_queue_time
+#define main original_mod_test_main
+#include "mod_engine_test.c"
+#undef main
+#undef snd_seq_get_queue_status
+#undef snd_seq_queue_status_get_real_time
+static snd_seq_real_time_t groove_time={10,0};
+int groove_queue_status(snd_seq_t *s,int q,snd_seq_queue_status_t *status){(void)s;(void)q;(void)status;return 0;}
+const snd_seq_real_time_t *groove_queue_time(const snd_seq_queue_status_t *s){(void)s;return &groove_time;}
+
+typedef struct {double beat;int vel;} Ev;
+/* Note-ons of lane 0, in beats from the first event (120 bpm : 2 beats per second). */
+static int capture(Engine *e,int frames,double beats,Ev *out,int cap){
+ ns=removed=0;double span=frames*120/60./48000;for(double p=0;p<beats;p+=span)song_pos(e,p,120,1,frames);
+ int n=0;double t0=-1;
+ for(int k=0;k<ns&&n<cap;k++){const snd_seq_event_t *v=&sent[k];if(v->type!=SND_SEQ_EVENT_NOTEON||!v->data.note.velocity)continue;
+  double t=v->time.time.tv_sec+v->time.time.tv_nsec*1e-9;if(t0<0)t0=t;out[n].beat=(t-t0)*2;out[n].vel=v->data.note.velocity;n++;}
+ return n;
+}
+static void one_hit(Engine *e,int accent){
+ for(int i=0;i<LANES;i++){Lane *l=&e->lane[i];l->f[1]=0;l->f[4]=64;for(int k=0;k<4;k++)l->values[k][0]=!i&&!k;if(accent&&!i)l->values[0][1]=127;pattern(l);}
+}
+static void notice(Engine *e,const char *want){char b[64];get_param(e,"step_label",b,sizeof b);if(strcmp(b,want)){printf("notice '%s', want '%s'\n",b,want);abort();}}
+/* A: one hit, B: one accent, 4 steps of 1/16 each, chained A>B. */
+static void two_patterns(Engine *e){
+ put(e,bank_keys[BK_LENGTH],4);one_hit(e,0);put(e,bank_keys[BK_SELECT],1);one_hit(e,1);put(e,bank_keys[BK_SELECT],0);put(e,bank_keys[BK_CHAIN],1);
+ assert(e->bank_used==3&&e->bank_chain==1&&e->bank_current==0);
+ assert(e->lane[0].f[4]==64&&e->patterns[1].line[0].values[0][1]==128);
+}
+int main(void){
+ static char state[196608],roundtrip[196608];
+ Engine *e=fresh();two_patterns(e);
+ int note0=note(e,0);e->lane[0].auto_rotate=1;e->lane[0].shift=2;
+ variation_copy(e);assert(e->variation_ready&1);
+ put(e,bank_keys[BK_SELECT],1);assert(e->bank_current==1&&e->lane[0].values[0][1]==127&&!(e->variation_ready&1));
+ assert(note(e,0)==note0&&e->lane[0].auto_rotate&&e->lane[0].shift==2);
+ put(e,bank_keys[BK_SELECT],0);assert(e->bank_current==0&&(e->variation_ready&1));
+ notice(e,"");put(e,bank_keys[BK_PASTE],1);notice(e,"Nothing to paste");
+ put(e,bank_keys[BK_COPY],1);notice(e,"Pattern A copied");put(e,bank_keys[BK_COPY],0);notice(e,"Pattern A copied");
+ {char key[64];int told=0;while(mpc_engine_changed(e,key,sizeof key)>0)told|=!strcmp(key,"step_label");assert(told);}
+ put(e,bank_keys[BK_SELECT],2);notice(e,"");put(e,bank_keys[BK_PASTE],1);notice(e,"Pasted into pattern C");
+ assert(e->bank_used==7&&e->lane[0].values[0][0]==1);
+ put(e,bank_keys[BK_CLEAR],1);assert(e->lane[0].values[0][0]==-1&&e->lane[0].f[1]==0);
+ notice(e,"Pattern C cleared");
+ put(e,bank_keys[BK_LSWING],300);assert(e->lane[0].swing==300&&e->lane[1].swing==0);notice(e,"");put(e,bank_keys[BK_LSWING],0);assert(e->lane[0].swing==0);
+ put(e,bank_keys[BK_SELECT],0);
+ assert(write_evolution(e,state,sizeof state)>0&&strstr(state,"BANK1 "));
+ Engine *u=fresh();assert(read_evolution(u,state));
+ assert(write_evolution(u,roundtrip,sizeof roundtrip)>0&&!strcmp(state,roundtrip));
+ strcpy(roundtrip,state);strstr(roundtrip,"BANK1 ")[6]='9';assert(!read_evolution(u,roundtrip));
+ assert(u->bank_current==0&&u->bank_used==7);
+ done(u);done(e);
+
+ e=fresh();two_patterns(e);picn_engine_context(e,0,0,0,48000);
+ snd_seq_queue_status_malloc(&e->queue_status);
+ { /* 1.5.0: chain A>B, one beat per pattern; the next pattern lights up on the first half of the beat */
+  int seen[2][13]={{0}};double span=240*120/60./48000;
+  for(double p=0;p<4;p+=span){song_pos(e,p,120,1,240);char v[16];get_param(e,bank_keys[BK_NEXT],v,sizeof v);seen[e->bank_current][atoi(v)]=1;}
+  assert(seen[0][1]&&seen[0][12]&&!seen[0][0]&&seen[1][0]&&seen[1][12]&&!seen[1][1]);
+  song_pos(e,4,120,0,240);assert(e->bank_next_shown==12);put(e,bank_keys[BK_NEXT],1);assert(e->bank_chain==1);
+  snd_seq_queue_status_free(e->queue_status);e->queue_status=NULL;done(e);e=fresh();two_patterns(e);picn_engine_context(e,0,0,0,48000);snd_seq_queue_status_malloc(&e->queue_status);
+ }
+ Ev got[16];int count=capture(e,240,2.1,got,16);
+ assert(count>=3&&got[0].vel==64&&got[1].vel==127&&got[2].vel==64);
+ assert(fabs(got[1].beat-1)<1e-6&&fabs(got[2].beat-2)<1e-6);
+ snd_seq_queue_status_free(e->queue_status);e->queue_status=NULL;done(e);
+ puts("PASS BANK messages, lane SWING back to 0, chain playback timestamps, A/B, copy/paste/clear, routing, rotation and atomic project round trip");
+ return 0;
+}

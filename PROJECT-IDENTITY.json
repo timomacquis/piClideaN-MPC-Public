@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "display_name": "πClideaN",
+  "technical_name": "piClideaN MPC",
+  "project_directory": "πClideaN",
+  "package_id": "piclidean-mpc",
+  "vendor": "Timo",
+  "vst_uid_ascii": "PiCN",
+  "vst_uid_hex": "5069434e",
+  "plugin_binary": "piclidean_mpc.so",
+  "skin_identifier": "Timo.vst.πclidean",
+  "content_folder": "Timo - VST - πClideaN",
+  "cpp_namespace": "picn",
+  "alsa_client_base": "piClideaN MPC",
+  "alsa_output_base": "piClideaN MPC Out",
+  "alsa_queue_base": "piClideaN MPC Clock",
+  "instance_isolation": "Per-instance ALSA client, Out port, tagged events and private kernel queue. No worker process, socket, PID, shared preset file or external engine.",
+  "runtime_path_policy": "ASCII engine/package/ports and source identifiers. Presentation folder and native content identifier match the Unicode display name; see presentation_path_exception. No plugin resource files read by the engine at runtime.",
+  "params_lock_state": "4096 stable keys.",
+  "uid_check": {
+    "date": "2026-10-22",
+    "registered_components": 25,
+    "collision_in_local_inventory": false,
+    "recheck_before_installation": true
+  },
+  "implemented": true,
+  "registration_name": "πClideaN",
+  "presentation_path_exception": "Unicode display name, native content folder and version.xml identifier use pi glyph together; code/binary/package/ports remain ASCII.",
+  "deployment_status_reference": "See docs/RELEASE-NOTES-1.6.0.md."
+}

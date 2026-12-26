@@ -1,0 +1,16 @@
+{
+  "repo": "open-mpc/mpc-vst-plugins",
+  "commit": "ea337b1d846f1ac4f56808c8fbe7b54599c225cb",
+  "files": {
+    "LICENSE": "ce8ee66cb52d9d54312bc5d0c3c041ce3bc8eec9f482370b80ccb29b5a9ea66e",
+    "tools/release.py": "4027f953a71ee2a4be0110d0792029d28bcbf8d2659fc4de8c5b932ba368074d",
+    "tools/catalog_check.py": "7f7dc58e5c29418ab970f9cd189aad1473da3ea9256da374dfd4c15f891d585f",
+    "tools/skin_compat.py": "f8ea34db9d99159f429580cd063ccf736fd7bcabea22a37f71eef3c3d58ec0a4",
+    "tools/skin_roles_2x.json": "8f1538a3fea60b61862a3408ea2ce65091c4e559bb5d43a9a4dc53d4e938a7df",
+    "tools/user_files.py": "8529bda743bebc192fe23bbb75fbc3decb10c46fd1be8f331d0d3b7ca3f830c7",
+    "tools/deps.py": "f6895da10941ab44373a043e75d82a2d44022145a8bc0ebc6a390e1c92693ca8",
+    "tools/release/install.sh": "fdfc6f931389a2e5c27b37b0e2557b2c324d08ef97856b790192b5420acfb200",
+    "tools/release/uninstall.sh": "6b90c7f7ade4752b70a39b44656c049969ecc7425d01024af858ecf5bff4cf99",
+    "tools/release/plugin_list.awk": "a6df58b45fc6baf98d5f3a1c7e126d1c3dee42031883d84164b8b28d815534c2"
+  }
+}

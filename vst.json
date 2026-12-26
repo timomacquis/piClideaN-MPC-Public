@@ -1,0 +1,21 @@
+{
+  "name": "\u03c0ClideaN",
+  "vendor": "Timo",
+  "uid": "PiCN",
+  "version": 10600,
+  "so": "piclidean_mpc.so",
+  "params": "params.json",
+  "custom_skin": true,
+  "cc": false,
+  "nrpn": false,
+  "defines": {
+    "HAS_SONG_POS": 1,
+    "HAS_DISPLAY_REV": 0,
+    "DISPLAY_REV_NO_UPDATE": 1,
+    "PARAM_TEXT_MAX": 64,
+    "PICN_HOST_CONTEXT": 1,
+    "PICN_NOTIFICATION_BUDGET": 8,
+    "MPC_CHUNK_BYTES": 196608,
+    "PICN_FACTORY_PROGRAMS": 1
+  }
+}
